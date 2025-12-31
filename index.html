@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cocktail Specs Study Guide</title>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #1e293b 100%); min-height: 100vh; color: #e2e8f0; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .header { text-align: center; margin-bottom: 3rem; }
+        .header h1 { color: #fbbf24; font-size: 2.5rem; font-weight: bold; margin-bottom: 0.5rem; }
+        .header p { color: #cbd5e1; font-size: 1.125rem; }
+        .tabs { display: flex; gap: 1rem; justify-content: center; margin-bottom: 2rem; }
+        .tab-btn { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer; transition: all 0.3s; font-size: 1rem; }
+        .tab-btn.active { background: #fbbf24; color: #1e293b; }
+        .tab-btn:not(.active) { background: #475569; color: #cbd5e1; }
+        .section-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 2rem; }
+        .filter-btn { padding: 0.5rem 1rem; border: none; border-radius: 9999px; font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: all 0.3s; }
+        .filter-btn.active { background: #fbbf24; color: #1e293b; }
+        .filter-btn:not(.active) { background: #475569; color: #cbd5e1; }
+        .controls { display: flex; justify-content: center; margin-bottom: 2rem; }
+        .control-btn { padding: 0.5rem 1.5rem; border: none; border-radius: 0.5rem; background: #475569; color: #cbd5e1; font-weight: 500; cursor: pointer; transition: all 0.3s; }
+        .card-counter { text-align: center; color: #cbd5e1; margin-bottom: 1rem; font-size: 1rem; }
+        .flashcard-container { width: 100%; max-width: 800px; height: 500px; margin: 0 auto 2rem; perspective: 1000px; cursor: pointer; }
+        .flashcard { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
+        .flashcard.flipped { transform: rotateY(180deg); }
+        .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 1rem; padding: 2rem; box-shadow: 0 20px 60px rgba(0,0,0,0.5); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .card-front { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); overflow: hidden; }
+        .card-image { width: 100%; max-width: 300px; height: 200px; object-fit: cover; border-radius: 0.5rem; margin-bottom: 1rem; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .card-back { background: #1e293b; transform: rotateY(180deg); overflow-y: auto; align-items: flex-start; justify-content: flex-start; }
+        .card-section { font-size: 0.875rem; font-weight: 600; color: #78350f; margin-bottom: 0.5rem; }
+        .card-title { font-size: 2rem; font-weight: bold; color: #1e293b; text-align: center; margin-bottom: 1rem; }
+        .card-title.large { font-size: 2.5rem; }
+        .card-hint { color: #78350f; font-size: 1rem; }
+        .spec-item { margin-bottom: 1rem; width: 100%; }
+        .spec-label { color: #fbbf24; font-weight: bold; margin-bottom: 0.25rem; }
+        .spec-value { color: #e2e8f0; }
+        .spec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding-top: 1rem; border-top: 1px solid #475569; margin-top: 1rem; width: 100%; }
+        .navigation { display: flex; justify-content: center; gap: 1rem; align-items: center; }
+        .nav-btn { background: #475569; color: #e2e8f0; border: none; padding: 0.75rem; border-radius: 9999px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; }
+        .reference-table { background: #1e293b; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 20px 60px rgba(0,0,0,0.5); overflow-x: auto; }
+        .cocktail-card { background: #334155; border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 1rem; border-left: 4px solid #fbbf24; }
+        .cocktail-card-name { color: #fbbf24; font-size: 1.25rem; font-weight: bold; margin-bottom: 0.75rem; }
+        .cocktail-card-row { margin-bottom: 0.5rem; }
+        .cocktail-card-label { color: #94a3b8; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.125rem; }
+        .cocktail-card-value { color: #e2e8f0; font-size: 0.9rem; line-height: 1.4; }
+        .desktop-table { display: block; }
+        .mobile-cards { display: none; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        thead th { color: #fbbf24; font-weight: bold; padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid #475569; }
+        tbody tr { border-bottom: 1px solid #334155; transition: background 0.2s; }
+        tbody tr:hover { background: #334155; }
+        tbody td { padding: 0.75rem 1rem; color: #cbd5e1; }
+        .cocktail-name { color: #fcd34d; font-weight: 600; }
+        .study-tips { background: #1e293b; border-radius: 1rem; padding: 1.5rem; margin-top: 2rem; border: 1px solid rgba(251,191,36,0.2); }
+        .study-tips h3 { color: #fbbf24; font-size: 1.25rem; font-weight: bold; margin-bottom: 1rem; }
+        .study-tips ul { list-style: none; }
+        .study-tips li { color: #cbd5e1; margin-bottom: 0.5rem; line-height: 1.5; }
+        @media (max-width: 768px) {
+            .desktop-table { display: none; }
+            .mobile-cards { display: block; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script>
+        const { useState } = React;
+        const e = React.createElement;
+
+```
+    const App = () => {
+        const [activeTab, setActiveTab] = useState('flashcards');
+        const [currentCard, setCurrentCard] = useState(0);
+        const [isFlipped, setIsFlipped] = useState(false);
+        const [selectedSection, setSelectedSection] = useState('all');
+        const [showImages, setShowImages] = useState(true);
+
+        const cocktails = [
+            { section: "Flickering Flames", name: "FIRST SPARK", base: "Italian Sparkling 50ml + Aperol 25ml", premix: "NO PREMIX", fresh: "Charred Pineapple Soda 25ml + Lime Mint Sorbet 1 scoop", method: "Stir", ice: "Cube", garnish: "Pineapple chip", img: "1.jpg" },
+            { section: "Flickering Flames", name: "HALF WHISPER", base: "Campari Fat Washed Coconut 20ml + Pineapple Cachaca 20ml + Banana Vermouth 20ml", premix: "60ml PREMIX", fresh: "None", method: "Stir", ice: "Block", garnish: "Banana Chip Logo", img: "2.jpg" },
+            { section: "Flickering Flames", name: "FLEETING GLANCE", base: "Pimms No.1 + Sherry Amontillado", premix: "125ml PREMIX", fresh: "None", method: "Build", ice: "Cube", garnish: "Cucumber strawberry duo", img: "3.jpg" },
+            { section: "Flickering Flames", name: "PAPER MATCH", base: "Fig Infused Campari 25ml + Kefir Cocchi Reduction 25ml", premix: "50ml premix + 50ml verjus", fresh: "Carbonated Verjus 50ml + Fig Leaf Oil 1ml", method: "Stir", ice: "Cube", garnish: "Pickle Fig", img: "5.jpg" },
+            { section: "Flickering Flames", name: "GLASS VEIL", base: "Muse Vodka 45ml + Extra Dry Cocchi 5ml", premix: "NO PREMIX", fresh: "Clear Tomato Water 60ml + Sugar Syrup 5ml + Olive Oil 1ml", method: "Stir", ice: "None", garnish: "Drop of olive oil", img: "19.jpg" },
+            { section: "Smouldering Coals", name: "BURNING CONFESSION", base: "Tanqueray 10 20ml + Tanqueray Export 20ml", premix: "40ml premix", fresh: "Raspberry Rose Shrub 25ml + Lemon 20ml + Sugar Syrup 10ml + Chamomile Honey Foam", method: "Shake double strain", ice: "No ice", garnish: "Red powder", img: "12.jpg" },
+            { section: "Smouldering Coals", name: "SMOKE SIGNAL", base: "Havana 3 25ml + Eminente Reserva 15ml + Cointreau 10ml", premix: "50ml premix", fresh: "Passionfruit Syrup 20ml + Lime Yuzu 15ml + Orgeat 7.5ml", method: "Shake", ice: "Cube Crush", garnish: "Charred pineapple leaf", img: "3.jpg" },
+            { section: "Smouldering Coals", name: "LINGERING HEAT", base: "JW Black 35ml + JW Blue 15ml + Ardbeg 10ml + Bessou 5ml", premix: "60ml premix", fresh: "Ginger Shrub 25ml + Manuka Honey 20ml + Lemon 25ml", method: "Shake", ice: "Ice block", garnish: "Ginger candy", img: "13.jpg" },
+            { section: "Smouldering Coals", name: "UNSPOKEN TRUTH", base: "Don Julio Blanco 30ml + Don Julio Reposado 10ml + Italicus 10ml + Bessou 10ml", premix: "50ml premix", fresh: "Lime 20ml + Agave Syrup 10ml", method: "Shake", ice: "Jalapeno honey ice", garnish: "Chilli salt rim jalapeno slice", img: "4.jpg" },
+            { section: "Smouldering Coals", name: "SILENT CITADEL", base: "Seven Hills Gin 40ml", premix: "NO PREMIX", fresh: "Fermented Strawberry Juice 20ml + Cacao Nibs Syrup 15ml + Black Walnut Bitter 2ml", method: "Shake", ice: "None", garnish: "Choco rim", img: "7.jpg" },
+            { section: "Burning Memories", name: "EMBERS END", base: "Bulleit Bourbon Fat Wash 30ml + JW Black Rubi 10ml", premix: "40ml premix", fresh: "Cherry Syrup 15ml + Orange Bitter 1 dash", method: "Stir", ice: "Cube", garnish: "Chocolate cherry", img: "10.jpg" },
+            { section: "Burning Memories", name: "DYING LIGHT", base: "Singleton 12 25ml + Mozart Dark Chocolate 25ml + Cocchi Torino 25ml", premix: "60ml premix", fresh: "Coffee Foam top up", method: "Stir", ice: "No ice", garnish: "Cracked coffee beans", img: "6.jpg" },
+            { section: "Burning Memories", name: "ASH ECHO", base: "Belvedere Infused Vanilla 30ml + Borghetti 15ml", premix: "40ml premix", fresh: "Coffee 25ml + Coconut Emulsion 20ml + Coffee Foam", method: "Shake double strain", ice: "No ice", garnish: "None", img: "15.jpg" },
+            { section: "Burning Memories", name: "FADED FLAME", base: "Volcan Blanco 35ml + Ciroc Limoncello 15ml", premix: "50ml premix", fresh: "Lemon Curd 15ml + Lemon Juice 15ml", method: "Shake double strain", ice: "No ice", garnish: "Lemon peel nela", img: "17.jpg" },
+            { section: "Burning Memories", name: "AMBER REFRAIN", base: "Hennessy VS 40ml + Sambuca 2.5ml", premix: "40ml premix", fresh: "Lemon 20ml + Tonka Syrup 10ml + Burnt Honey 7.5ml + Egg White 20ml", method: "Shake Dry Shake", ice: "No ice", garnish: "Lemon peel", img: "14.jpg" },
+            { section: "Bloody Mary Variations", name: "NELA BLOODY MARY Vodka", base: "Ciroc 40ml", premix: "NO PREMIX", fresh: "Nela Tomato Sauce 120ml + Lemon 20ml + Worcestershire 20ml + Guajillo Chilli Paste 1ml", method: "Stir", ice: "Ice cube", garnish: "Cucumber slice basil leaf", img: "8.jpg" },
+            { section: "Bloody Mary Variations", name: "SMOKY MARY", base: "JW Black 30ml + Ardbeg 10ml", premix: "NO PREMIX", fresh: "Nela Tomato Sauce 100ml + Lemon 25ml + Worcestershire 20ml + Ginger Shrub 15ml + Guajillo 1ml", method: "Stir", ice: "Ice cube", garnish: "Ginger slice green olive", img: "8.jpg" },
+            { section: "Bloody Mary Variations", name: "NELA BLOODY MARY Tequila", base: "Don Julio Blanco 30ml + Don Julio Reposado 10ml + Agave Syrup 10ml", premix: "NO PREMIX", fresh: "Nela Tomato Sauce 100ml + Worcestershire 20ml + Lime 20ml + Guajillo 1ml", method: "Stir", ice: "Ice cube", garnish: "Spicy rim jalapeno slice", img: "9.jpg" },
+            { section: "Bloody Mary Variations", name: "GLASS VEIL BRUNCH", base: "Muse Vodka 30ml", premix: "NO PREMIX", fresh: "Tomato Water 60ml + Sugar Syrup 5ml", method: "Stir", ice: "No ice", garnish: "1 green olive", img: "19.jpg" }
+        ];
+
+        const sections = ["all", "Flickering Flames", "Smouldering Coals", "Burning Memories", "Bloody Mary Variations"];
+        const filtered = selectedSection === 'all' ? cocktails : cocktails.filter(c => c.section === selectedSection);
+
+        return e('div', { className: 'container' },
+            e('div', { className: 'header' },
+                e('h1', null, 'Cocktail Specs Study Guide'),
+                e('p', null, 'Master your cocktail recipes with flashcards and quick reference')
+            ),
+            e('div', { className: 'tabs' },
+                e('button', { onClick: () => setActiveTab('flashcards'), className: activeTab === 'flashcards' ? 'tab-btn active' : 'tab-btn' }, 'Flashcards'),
+                e('button', { onClick: () => setActiveTab('reference'), className: activeTab === 'reference' ? 'tab-btn active' : 'tab-btn' }, 'Quick Reference')
+            ),
+            e('div', { className: 'section-filters' },
+                sections.map(s => e('button', { key: s, onClick: () => { setSelectedSection(s); setCurrentCard(0); setIsFlipped(false); }, className: selectedSection === s ? 'filter-btn active' : 'filter-btn' }, s === 'all' ? 'All Sections' : s))
+            ),
+            e('div', { className: 'controls' },
+                e('button', { onClick: () => setShowImages(!showImages), className: 'control-btn' }, showImages ? 'Hide Images' : 'Show Images')
+            ),
+            activeTab === 'flashcards' && e('div', null,
+                e('div', { className: 'card-counter' }, 'Card ' + (currentCard + 1) + ' of ' + filtered.length),
+                e('div', { className: 'flashcard-container', onClick: () => setIsFlipped(!isFlipped) },
+                    e('div', { className: isFlipped ? 'flashcard flipped' : 'flashcard' },
+                        e('div', { className: 'card-face card-front' },
+                            showImages && e('img', { src: 'cocktails/' + filtered[currentCard].img, alt: filtered[currentCard].name, className: 'card-image' }),
+                            e('div', { className: 'card-section' }, filtered[currentCard].section),
+                            e('h2', { className: showImages ? 'card-title' : 'card-title large' }, filtered[currentCard].name),
+                            e('p', { className: 'card-hint' }, 'Click to reveal specs')
+                        ),
+                        e('div', { className: 'card-face card-back' },
+                            e('div', { className: 'spec-item' }, e('div', { className: 'spec-label' }, 'Base Spirits:'), e('div', { className: 'spec-value' }, filtered[currentCard].base)),
+                            e('div', { className: 'spec-item' }, e('div', { className: 'spec-label' }, 'Premix:'), e('div', { className: 'spec-value' }, filtered[currentCard].premix)),
+                            e('div', { className: 'spec-item' }, e('div', { className: 'spec-label' }, 'Fresh Additions:'), e('div', { className: 'spec-value' }, filtered[currentCard].fresh)),
+                            e('div', { className: 'spec-grid' },
+                                e('div', null, e('div', { className: 'spec-label' }, 'Method:'), e('div', { className: 'spec-value' }, filtered[currentCard].method)),
+                                e('div', null, e('div', { className: 'spec-label' }, 'Ice:'), e('div', { className: 'spec-value' }, filtered[currentCard].ice)),
+                                e('div', null, e('div', { className: 'spec-label' }, 'Garnish:'), e('div', { className: 'spec-value' }, filtered[currentCard].garnish))
+                            )
+                        )
+                    )
+                ),
+                e('div', { className: 'navigation' },
+                    e('button', { onClick: () => { setIsFlipped(false); setCurrentCard((currentCard - 1 + filtered.length) % filtered.length); }, className: 'nav-btn' }, '←'),
+                    e('button', { onClick: () => { setCurrentCard(0); setIsFlipped(false); }, className: 'nav-btn' }, '↻'),
+                    e('button', { onClick: () => { setIsFlipped(false); setCurrentCard((currentCard + 1) % filtered.length); }, className: 'nav-btn' }, '→')
+                )
+            ),
+            activeTab === 'reference' && e('div', { className: 'reference-table' },
+                e('div', { className: 'desktop-table' },
+                    e('table', null,
+                        e('thead', null, e('tr', null, e('th', null, 'Name'), e('th', null, 'Base'), e('th', null, 'Premix'), e('th', null, 'Fresh'), e('th', null, 'Method'), e('th', null, 'Ice'), e('th', null, 'Garnish'))),
+                        e('tbody', null, filtered.map((c, i) => e('tr', { key: i }, e('td', { className: 'cocktail-name' }, c.name), e('td', null, c.base), e('td', null, c.premix), e('td', null, c.fresh), e('td', null, c.method), e('td', null, c.ice), e('td', null, c.garnish))))
+                    )
+                ),
+                e('div', { className: 'mobile-cards' },
+                    filtered.map((c, i) => e('div', { key: i, className: 'cocktail-card' },
+                        e('div', { className: 'cocktail-card-name' }, c.name),
+                        e('div', { className: 'cocktail-card-row' }, e('div', { className: 'cocktail-card-label' }, 'Base Spirits'), e('div', { className: 'cocktail-card-value' }, c.base)),
+                        e('div', { className: 'cocktail-card-row' }, e('div', { className: 'cocktail-card-label' }, 'Premix'), e('div', { className: 'cocktail-card-value' }, c.premix)),
+                        e('div', { className: 'cocktail-card-row' }, e('div', { className: 'cocktail-card-label' }, 'Fresh Additions'), e('div', { className: 'cocktail-card-value' }, c.fresh)),
+                        e('div', { className: 'cocktail-card-row' }, e('div', { className: 'cocktail-card-label' }, 'Method'), e('div', { className: 'cocktail-card-value' }, c.method)),
+                        e('div', { className: 'cocktail-card-row' }, e('div', { className: 'cocktail-card-label' }, 'Ice'), e('div', { className: 'cocktail-card-value' }, c.ice)),
+                        e('div', { className: 'cocktail-card-row' }, e('div', { className: 'cocktail-card-label' }, 'Garnish'), e('div', { className: 'cocktail-card-value' }, c.garnish))
+                    ))
+                )
+            ),
+            e('div', { className: 'study-tips' },
+                e('h3', null, 'Study Tips'),
+                e('ul', null,
+                    e('li', null, '• Focus on one section at a time using the filters above'),
+                    e('li', null, '• Memorize premix amounts first - they are the foundation'),
+                    e('li', null, '• Notice patterns: most shaken drinks are double-strained with no ice'),
+                    e('li', null, '• The Bloody Mary variations all follow similar structures'),
+                    e('li', null, '• Pay attention to unique garnishes - they are often conversation starters'),
+                    e('li', null, '• Practice saying the specs out loud while flipping through flashcards')
+                )
+            )
+        );
+    };
+
+    ReactDOM.render(e(App), document.getElementById('root'));
+</script>
+```
+
+</body>
+</html>
